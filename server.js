@@ -2330,11 +2330,15 @@ app.post("/api/crear-oportunidad", requireAuth, async (req, res) => {
 });
 
 // --- Extensión "Cotizar" → crea una cotización en Impulsa (Cotizaciones/Crear) ---
-// Defaults de Yeimy: todo crédito, canal "Digital Yeimy", caliente (AA), Medellín (05001),
+// Defaults de Yeimy: todo crédito, canal "DIGITAL YEIMY", caliente (AA), Medellín (05001),
 // asesor cédula 1037603224. La cotización EXIGE cédula del cliente (NitContacto).
+// OJO códigos: deben ser los CÓDIGOS de las listas de Impulsa, no los nombres.
+//   PREVENTASCANALES   → "DIGITAL YEIMY" (código; el nombre visible es "Digital Yeimy")
+//   PREVENTASFORMAPAGO → CON=Contado, CAT=Crédito a tu medida, CAL=Crédito aliado, CEX=Crédito externo
+//   (el valor viejo "02" NO existe → Impulsa respondía "Error interno del servidor")
 const COT_NIT_ASESOR = process.env.IMPULSA_NIT_ASESOR || "1037603224";
-const COT_CANAL = process.env.IMPULSA_CANAL || "Digital Yeimy";
-const COT_FORMA_PAGO = process.env.IMPULSA_FORMA_PAGO_CREDITO || "02"; // 02 = crédito (ajustable)
+const COT_CANAL = process.env.IMPULSA_CANAL || "DIGITAL YEIMY";
+const COT_FORMA_PAGO = process.env.IMPULSA_FORMA_PAGO_CREDITO || "CAT"; // CAT = crédito a tu medida
 const COT_CIUDAD = process.env.IMPULSA_CODIGO_CIUDAD || "05001";        // Medellín
 // Solo admin (Yeimy) puede cotizar; los asesores solo crean oportunidad.
 app.post("/api/crear-cotizacion", requireAuth, requireAdmin, async (req, res) => {
@@ -2405,6 +2409,38 @@ app.post("/api/crear-cotizacion", requireAuth, requireAdmin, async (req, res) =>
     });
   } catch (e) {
     return res.status(500).json({ ok: false, error: `Error de red: ${e.message}` });
+  }
+});
+
+// --- PLAN A: cotizador de un clic (reconstruye "Cotización Ágil" de Impulsa) ---
+// Endpoint de PRUEBA/afinación en vivo. Solo admin. Usa el módulo cotizador-impulsa.js
+// (login server-side con IMPULSA_USER/PASS → cliente → vehículo → POST /Ventas/Actualizar
+// a nombre de Yeimy, IDResponsable 52). Devuelve TODO (incl. respuesta cruda de Impulsa
+// y el payload enviado) para depurar. Cuando funcione, el botón Cotizar apuntará aquí.
+app.post("/api/cotizar-v2", requireAuth, requireAdmin, async (req, res) => {
+  let cotizador;
+  try { cotizador = require("./cotizador-impulsa"); }
+  catch (e) { return res.status(500).json({ ok: false, error: "No se pudo cargar cotizador-impulsa.js: " + e.message }); }
+  const b = req.body || {};
+  const logueado = buscarUsuario(req.session.userEmail);
+  try {
+    const r = await cotizador.cotizar({
+      cedula: String(b.Documento || b.cedula || "").replace(/[^0-9]/g, ""),
+      nombre: b.NombreContacto || b.nombre || "",
+      apellido: b.apellido || "",
+      email: b.Email || b.email || "",
+      telefono: String(b.Telefono2 || b.telefono || "").replace(/[^0-9]/g, ""),
+      genero: (b.CodigoGenero || "M").toUpperCase().slice(0, 1),
+      marca: b.Marca || b.marca || "",
+      modelo: b.Producto || b.modelo || "",
+      anio: b.Modelo || b.anio || "2027",
+      precio: parseInt(String(b.Precio || b.precio || "0").replace(/[^0-9]/g, ""), 10) || 0,
+      observaciones: `Cotización desde el programa. Registró: ${logueado ? logueado.nombre : ""}.`,
+    });
+    append({ ts: new Date().toISOString(), origen: "cotizacion-v2", enviadoAImpulsa: r.ok, idCotizacion: r.idCotizacion, usuario: logueado ? logueado.email : "", resultado: r.ok, error: r.error });
+    return res.status(r.ok ? 200 : 502).json(r);
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: e.message, stack: (e.stack || "").split("\n").slice(0, 3) });
   }
 });
 
@@ -3673,8 +3709,8 @@ app.post("/api/whatsapp/ingest", (req, res) => {
   const msgs = Array.isArray(req.body && req.body.mensajes) ? req.body.mensajes : [];
   if (!msgs.length) return res.json({ ok: true, nuevos: 0 });
   let leads = {}; try { leads = JSON.parse(fs.readFileSync(WA_LEADS_PATH, "utf8")); } catch {}
+  // Dedup solo dentro de este lote (la carga masiva es de una sola pasada).
   const existIds = new Set();
-  try { const ls = fs.readFileSync(WA_MSGS_PATH, "utf8").split("\n").filter(Boolean); for (const l of ls) { try { const r = JSON.parse(l); if (r.id) existIds.add(r.id); } catch {} } } catch {}
   const nuevos = [];
   for (const m of msgs) {
     const tel = String(m.telefono || "").replace(/\D/g, ""); if (!tel) continue;
