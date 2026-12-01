@@ -48,6 +48,8 @@
         <select name="Campanna" required>
           <option value="">Selecciona…</option>
           <option value="Mobility">Mobility</option>
+          <option value="Mobility Yeimy">Mobility Yeimy</option>
+          <option value="TVS Yeimy">TVS Yeimy</option>
           <option value="Redes">Redes</option>
           <option value="Sala">Sala</option>
           <option value="Referidos">Referidos</option>
@@ -153,29 +155,23 @@
     finally { btn.disabled = false; btn.textContent = orig; }
   });
 
-  // --- Botón COTIZAR → crea cotización en Impulsa (requiere cédula) ---
-  document.getElementById("btnCot").addEventListener("click", async ()=>{
+  // --- Botón COTIZAR → abre el Cotizador Ágil OFICIAL de Impulsa (funciona y queda a TU nombre) ---
+  // (Atajo confiable "B": el cotizador propio de un clic está en construcción.)
+  document.getElementById("btnCot").addEventListener("click", ()=>{
     const fd = new FormData(form);
     const [marca, modelo] = String(fd.get("MotoSel")||"").split("|");
-    const opt = selMoto.selectedOptions[0];
-    const i = opt ? opt.dataset.i : null;
-    const anio = (i!=null && MOTOS[i]) ? MOTOS[i].anio : "2027";
-    if (!String(fd.get("Documento")||"").trim()) { showMsg("Para cotizar necesitas la <strong>cédula</strong> del cliente.","err"); return; }
-    const body = {
-      NombreContacto: fd.get("NombreContacto"), Documento: fd.get("Documento"),
-      Telefono2: fd.get("Telefono2"), Email: fd.get("Email"),
-      CodigoGenero: fd.get("CodigoGenero"), Producto: modelo||"", Marca: marca||"",
-      Modelo: anio, Precio: fd.get("Precio"), Cantidad: 1,
-    };
-    const btnc = document.getElementById("btnCot"); const o = btnc.textContent;
-    btnc.disabled = true; btnc.textContent = "Cotizando…"; showMsg("Creando cotización en Impulsa…","info");
-    try {
-      const r = await fetch("/api/crear-cotizacion",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-      const data = await r.json();
-      if (data.ok) showMsg(`✅ <strong>Cotización creada en Impulsa</strong>${data.idRegistro?` · ID ${esc(String(data.idRegistro))}`:""}.<br>Cliente <strong>${esc(body.NombreContacto)}</strong> — ${esc((body.Marca||"")+" "+(body.Producto||""))}.`,"ok");
-      else showMsg(`❌ <strong>No se pudo cotizar.</strong><br>${esc(String(data.error||("Status "+r.status)))}`,"err");
-    } catch(e){ showMsg(`❌ <strong>Error de conexión:</strong> ${esc(e.message)}`,"err"); }
-    finally { btnc.disabled=false; btnc.textContent=o; }
+    const nombre = String(fd.get("NombreContacto")||"").trim();
+    const ced    = String(fd.get("Documento")||"").trim();
+    const tel    = String(fd.get("Telefono2")||"").trim();
+    const correo = String(fd.get("Email")||"").trim();
+    const moto   = ((marca||"")+" "+(modelo||"")).trim();
+    const precio = String(fd.get("Precio")||"").trim();
+    // Copiar los datos del cliente al portapapeles para pegarlos rápido en el cotizador
+    const resumen = `Cliente: ${nombre}\nCédula: ${ced}\nTeléfono: ${tel}\nCorreo: ${correo}\nMoto: ${moto}\nPrecio: ${precio}`;
+    try { navigator.clipboard.writeText(resumen); } catch(e){}
+    // Abrir el Cotizador Ágil de Impulsa en una ventana aparte
+    window.open("https://socios.impulsacrm.com/cotizaciones/nueva","cotizadorImpulsa");
+    showMsg(`💰 Abrí el <strong>Cotizador Ágil de Impulsa</strong> en otra pestaña — la cotización queda a <strong>tu nombre</strong>.<br>Copié los datos del cliente para que los pegues:<br><strong>${esc(nombre||"(sin nombre)")}</strong>${ced?` · CC ${esc(ced)}`:""}${tel?` · ${esc(tel)}`:""}${moto?` · ${esc(moto)}`:""}${precio?` · $${esc(precio)}`:""}`,"ok");
   });
 </script>
 </body>
