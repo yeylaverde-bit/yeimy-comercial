@@ -3411,6 +3411,10 @@ app.get("/api/health", (req, res) => {
     totalUsuarios: leerUsuarios().length,
     sesionActiva: !!(req.session && req.session.userEmail),
     siigoConfigurado: siigo.siigoConfigurado(),
+    // Plan A: ¿el server tiene las credenciales para el cotizador de un clic?
+    cotizadorListo: !!(process.env.IMPULSA_USER && process.env.IMPULSA_PASS),
+    impulsaUserLen: (process.env.IMPULSA_USER || "").length,
+    impulsaPassLen: (process.env.IMPULSA_PASS || "").length,
   });
 });
 
