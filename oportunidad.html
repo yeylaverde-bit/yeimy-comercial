@@ -88,6 +88,7 @@
         <button type="reset" class="btn-sec">Limpiar</button>
         <button type="submit" class="btn-main" id="btn">🚀 Oportunidad</button>
         <button type="button" class="btn-main" id="btnCot" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">💰 Cotizar</button>
+        <button type="button" class="btn-sec" id="btnA" style="display:none;font-size:12px" title="Prueba del cotizador de un clic (Plan A)">🧪 Probar A</button>
       </div>
       <div id="msg" class="msg"></div>
     </form>
@@ -98,6 +99,7 @@
   // Cotizar es SOLO para el perfil admin (Yeimy). Los asesores solo ven "Oportunidad".
   fetch("/api/me").then(r=>r.json()).then(d=>{
     const esAdmin = d && d.ok && d.usuario && d.usuario.rol === "admin";
+    if (esAdmin) { const ba = document.getElementById("btnA"); if (ba) ba.style.display = "inline-block"; }
     if (!esAdmin) {
       const bc = document.getElementById("btnCot"); if (bc) bc.remove();
       const g = document.getElementById("genero"); if (g && g.closest("label")) g.closest("label").remove();
@@ -172,6 +174,31 @@
     // Abrir el Cotizador Ágil de Impulsa en una ventana aparte
     window.open("https://socios.impulsacrm.com/cotizaciones/nueva","cotizadorImpulsa");
     showMsg(`💰 Abrí el <strong>Cotizador Ágil de Impulsa</strong> en otra pestaña — la cotización queda a <strong>tu nombre</strong>.<br>Copié los datos del cliente para que los pegues:<br><strong>${esc(nombre||"(sin nombre)")}</strong>${ced?` · CC ${esc(ced)}`:""}${tel?` · ${esc(tel)}`:""}${moto?` · ${esc(moto)}`:""}${precio?` · $${esc(precio)}`:""}`,"ok");
+  });
+
+  // --- 🧪 Probar A → dispara el cotizador de un clic propio (/api/cotizar-v2) ---
+  const btnAEl = document.getElementById("btnA");
+  if (btnAEl) btnAEl.addEventListener("click", async ()=>{
+    const fd = new FormData(form);
+    const [marca, modelo] = String(fd.get("MotoSel")||"").split("|");
+    const opt = selMoto.selectedOptions[0]; const i = opt ? opt.dataset.i : null;
+    const anio = (i!=null && MOTOS[i]) ? MOTOS[i].anio : "2027";
+    if (!String(fd.get("Documento")||"").trim()) { showMsg("Para probar A necesitas la <strong>cédula</strong> del cliente.","err"); return; }
+    const body = {
+      NombreContacto: fd.get("NombreContacto"), Documento: fd.get("Documento"),
+      Telefono2: fd.get("Telefono2"), Email: fd.get("Email"), CodigoGenero: fd.get("CodigoGenero"),
+      Marca: marca||"", Producto: modelo||"", Modelo: anio, Precio: fd.get("Precio"),
+    };
+    const o = btnAEl.textContent; btnAEl.disabled = true; btnAEl.textContent = "Probando…";
+    showMsg("🧪 Probando el cotizador A (un clic)…","info");
+    try {
+      const r = await fetch("/api/cotizar-v2",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      const d = await r.json();
+      if (d.ok) showMsg(`✅ <strong>¡A FUNCIONÓ!</strong> Cotización <strong>${esc(String(d.idCotizacion))}</strong> creada a tu nombre, de un clic.`,"ok");
+      else showMsg(`⚠️ A respondió: <strong>${esc(String(d.error||"?"))}</strong><br><small style="opacity:.8">${esc(JSON.stringify((d.raw&&d.raw.Error)||d.stack||d).slice(0,320))}</small>`,"err");
+      console.log("cotizar-v2 resultado:", d);
+    } catch(e){ showMsg(`❌ Error de conexión: ${esc(e.message)}`,"err"); }
+    finally { btnAEl.disabled=false; btnAEl.textContent=o; }
   });
 </script>
 </body>
