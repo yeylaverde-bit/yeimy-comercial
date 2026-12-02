@@ -166,23 +166,23 @@ async function crearCotizacion(jwt, { idTercero, veh, observaciones }) {
 
 // ── 5) Pasar a "En Proceso" (para que NO quede Abierta ni se reasigne) ──────
 // POST /Cotizaciones/ActualizarEstado con params en la URL (IDCotizacion, IDEstado, Usuario).
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function pasarAProceso(jwt, idCotizacion) {
-  const base = { IDCotizacion: Number(idCotizacion), IDEstado: CONST.IDEstadoProceso, Motivo: 'En seguimiento comercial', Usuario: CONST.UsuarioCreacion };
-  const qs = new URLSearchParams({ IDCotizacion: String(idCotizacion), IDEstado: String(CONST.IDEstadoProceso), Motivo: base.Motivo, Usuario: base.Usuario }).toString();
-  const intentos = [
-    { via: 'body-params', url: `${SVC}/Cotizaciones/ActualizarEstado`, body: { params: base } },
-    { via: 'body-flat',   url: `${SVC}/Cotizaciones/ActualizarEstado`, body: base },
-    { via: 'query',       url: `${SVC}/Cotizaciones/ActualizarEstado?${qs}`, body: null },
-  ];
+  // Formato que llegó al lookup (query en la URL). La recién creada a veces aún
+  // no está visible ("no existe para la empresa 942") → esperar y reintentar.
+  const qs = new URLSearchParams({ IDCotizacion: String(idCotizacion), IDEstado: String(CONST.IDEstadoProceso), Motivo: 'En seguimiento comercial', Usuario: CONST.UsuarioCreacion }).toString();
   const log = [];
-  for (const it of intentos) {
+  const esperas = [1500, 2500, 3500, 5000];   // hasta ~12.5s de margen
+  for (let i = 0; i < esperas.length; i++) {
+    await sleep(esperas[i]);
     try {
-      const r = await fetch(it.url, { method: 'POST', headers: H(jwt), body: it.body ? JSON.stringify(it.body) : undefined });
+      const r = await fetch(`${SVC}/Cotizaciones/ActualizarEstado?${qs}`, { method: 'POST', headers: H(jwt), body: JSON.stringify({}) });
       const d = await r.json().catch(() => ({}));
       const err = d && d.Error && (d.Error.MensajeUsuario || d.Error.Mensaje);
-      log.push({ via: it.via, status: r.status, Exitoso: d && d.Exitoso, error: err });
-      if (d && d.Exitoso === true) return { ok: true, via: it.via, log };
-    } catch (e) { log.push({ via: it.via, error: e.message }); }
+      log.push({ intento: i + 1, Exitoso: d && d.Exitoso, error: err });
+      if (d && d.Exitoso === true) return { ok: true, intentos: i + 1, log };
+      if (err && !/no existe/i.test(err)) break;   // error distinto a "aún no existe" → no insistir
+    } catch (e) { log.push({ intento: i + 1, error: e.message }); }
   }
   return { ok: false, log };
 }
