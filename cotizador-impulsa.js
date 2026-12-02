@@ -167,13 +167,24 @@ async function crearCotizacion(jwt, { idTercero, veh, observaciones }) {
 // ── 5) Pasar a "En Proceso" (para que NO quede Abierta ni se reasigne) ──────
 // POST /Cotizaciones/ActualizarEstado con params en la URL (IDCotizacion, IDEstado, Usuario).
 async function pasarAProceso(jwt, idCotizacion) {
-  const qs = new URLSearchParams({
-    IDCotizacion: String(idCotizacion), IDEstado: String(CONST.IDEstadoProceso),
-    Motivo: 'En seguimiento comercial', Usuario: CONST.UsuarioCreacion,
-  }).toString();
-  const r = await fetch(`${SVC}/Cotizaciones/ActualizarEstado?${qs}`, { method: 'POST', headers: H(jwt) });
-  const d = await r.json().catch(() => ({}));
-  return { ok: !!(d && d.Exitoso), error: d && d.Error && (d.Error.MensajeUsuario || d.Error.Mensaje), raw: d };
+  const base = { IDCotizacion: Number(idCotizacion), IDEstado: CONST.IDEstadoProceso, Motivo: 'En seguimiento comercial', Usuario: CONST.UsuarioCreacion };
+  const qs = new URLSearchParams({ IDCotizacion: String(idCotizacion), IDEstado: String(CONST.IDEstadoProceso), Motivo: base.Motivo, Usuario: base.Usuario }).toString();
+  const intentos = [
+    { via: 'body-params', url: `${SVC}/Cotizaciones/ActualizarEstado`, body: { params: base } },
+    { via: 'body-flat',   url: `${SVC}/Cotizaciones/ActualizarEstado`, body: base },
+    { via: 'query',       url: `${SVC}/Cotizaciones/ActualizarEstado?${qs}`, body: null },
+  ];
+  const log = [];
+  for (const it of intentos) {
+    try {
+      const r = await fetch(it.url, { method: 'POST', headers: H(jwt), body: it.body ? JSON.stringify(it.body) : undefined });
+      const d = await r.json().catch(() => ({}));
+      const err = d && d.Error && (d.Error.MensajeUsuario || d.Error.Mensaje);
+      log.push({ via: it.via, status: r.status, Exitoso: d && d.Exitoso, error: err });
+      if (d && d.Exitoso === true) return { ok: true, via: it.via, log };
+    } catch (e) { log.push({ via: it.via, error: e.message }); }
+  }
+  return { ok: false, log };
 }
 
 // ── Orquestador: de los datos del form → cotización creada y EN PROCESO ──────
