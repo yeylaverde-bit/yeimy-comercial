@@ -3661,6 +3661,18 @@ function clasificarMarca(txt) {
   const best = Object.keys(h).sort((a, b) => h[b] - h[a])[0];
   return h[best] > 0 ? best : "SIN_DEFINIR";
 }
+// Etapa del embudo para el reporte: la info real de venta/cotización vive en la
+// ETIQUETA (venta, cotizado, perdido…) tanto como en el estado. Preferimos la
+// etiqueta; si no dice etapa, usamos el estado si es una etapa válida; si no, "nuevo".
+function etapaReporte(L) {
+  const et = String(L.etiqueta || "").toLowerCase();
+  if (/vend|venta/.test(et)) return "vendido";
+  if (/cotiz/.test(et)) return "cotizado";
+  if (/visita/.test(et)) return "visita";
+  if (/perd|anul/.test(et)) return "perdido";
+  const validos = ["nuevo", "cotizado", "visita", "vendido", "perdido"];
+  return validos.includes(L.estado) ? L.estado : "nuevo";
+}
 app.get("/api/whatsapp/reporte", requireAuth, (req, res) => {
   let leadsObj = {};
   try { leadsObj = JSON.parse(fs.readFileSync(WA_LEADS_PATH, "utf8")); } catch {}
@@ -3682,7 +3694,7 @@ app.get("/api/whatsapp/reporte", requireAuth, (req, res) => {
       nombre: L.nombre || "",
       marca: clasificarMarca(blob),
       moto: L.moto || "",
-      estado: L.estado || "nuevo",
+      estado: etapaReporte(L),
       etiqueta: L.etiqueta || "",
       primerMsg: L.primerMsg || null,
       ultimoMsg: ultimo || null,
