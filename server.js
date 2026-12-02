@@ -3415,6 +3415,10 @@ app.get("/api/health", (req, res) => {
     cotizadorListo: !!(process.env.IMPULSA_USER && process.env.IMPULSA_PASS),
     impulsaUserLen: (process.env.IMPULSA_USER || "").length,
     impulsaPassLen: (process.env.IMPULSA_PASS || "").length,
+    // Línea WhatsApp oficial (Cloud API): ¿token y número cargados para ENVIAR?
+    whatsappListo: !!(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID),
+    whatsappTokenLen: (process.env.WHATSAPP_TOKEN || "").length,
+    whatsappPhoneCargado: !!process.env.WHATSAPP_PHONE_NUMBER_ID,
   });
 });
 
