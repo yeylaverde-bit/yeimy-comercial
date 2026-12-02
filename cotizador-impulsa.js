@@ -28,6 +28,7 @@ const CONST = {
   IDFormaPago: 881,               // "CAT" crédito a tu medida
   IDNivelInteres: 835,            // "AA" caliente
   TipoDestinatario: 'NAT',
+  IDEstadoProceso: 826,          // "EP" En Proceso (nace Abierta=825; la movemos aquí)
   NitCompania: '901583211',
   TipoListaPrecios: 'MIX',
   CodigoSincroniza: 'NO',
@@ -163,13 +164,29 @@ async function crearCotizacion(jwt, { idTercero, veh, observaciones }) {
   return { ok, idCotizacion: id || null, error: ok ? null : (d.Error?.MensajeUsuario || d.Error?.Mensaje || 'No se creó la cotización'), raw: d, payloadEnviado: payload };
 }
 
-// ── Orquestador: de los datos del form → cotización creada ───────────────────
+// ── 5) Pasar a "En Proceso" (para que NO quede Abierta ni se reasigne) ──────
+// POST /Cotizaciones/ActualizarEstado con params en la URL (IDCotizacion, IDEstado, Usuario).
+async function pasarAProceso(jwt, idCotizacion) {
+  const qs = new URLSearchParams({
+    IDCotizacion: String(idCotizacion), IDEstado: String(CONST.IDEstadoProceso),
+    Motivo: 'En seguimiento comercial', Usuario: CONST.UsuarioCreacion,
+  }).toString();
+  const r = await fetch(`${SVC}/Cotizaciones/ActualizarEstado?${qs}`, { method: 'POST', headers: H(jwt) });
+  const d = await r.json().catch(() => ({}));
+  return { ok: !!(d && d.Exitoso), error: d && d.Error && (d.Error.MensajeUsuario || d.Error.Mensaje), raw: d };
+}
+
+// ── Orquestador: de los datos del form → cotización creada y EN PROCESO ──────
 async function cotizar({ cedula, nombre, apellido, email, telefono, genero, marca, modelo, anio, precio, observaciones }) {
   const jwt = await getJwt();
   const cli = await resolverCliente(jwt, { cedula, nombre, apellido, email, telefono, genero });
   const veh = await resolverVehiculo(jwt, { marca, modelo, anio, precio });
   const res = await crearCotizacion(jwt, { idTercero: cli.idTercero, veh, observaciones });
-  return { ...res, cliente: cli, vehiculo: veh };
+  let proceso = null;
+  if (res.ok && res.idCotizacion) {
+    try { proceso = await pasarAProceso(jwt, res.idCotizacion); } catch (e) { proceso = { ok: false, error: e.message }; }
+  }
+  return { ...res, enProceso: !!(proceso && proceso.ok), proceso, cliente: cli, vehiculo: veh };
 }
 
-module.exports = { cotizar, getJwt, resolverCliente, resolverVehiculo, crearCotizacion, CONST };
+module.exports = { cotizar, getJwt, resolverCliente, resolverVehiculo, crearCotizacion, pasarAProceso, CONST };

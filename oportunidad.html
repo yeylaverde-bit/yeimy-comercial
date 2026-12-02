@@ -194,7 +194,7 @@
     try {
       const r = await fetch("/api/cotizar-v2",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const d = await r.json();
-      if (d.ok) showMsg(`✅ <strong>¡A FUNCIONÓ!</strong> Cotización <strong>${esc(String(d.idCotizacion))}</strong> creada a tu nombre, de un clic.`,"ok");
+      if (d.ok) showMsg(`✅ <strong>¡A FUNCIONÓ!</strong> Cotización <strong>${esc(String(d.idCotizacion))}</strong> creada a tu nombre, de un clic${d.enProceso?` · <strong>En Proceso 🟢</strong> (blindada)`:` · <span style="color:#ffb3bd">quedó Abierta (no pasó a Proceso)</span>`}.`,"ok");
       else showMsg(`⚠️ A respondió: <strong>${esc(String(d.error||"?"))}</strong><br><small style="opacity:.8">${esc(JSON.stringify((d.raw&&d.raw.Error)||d.stack||d).slice(0,320))}</small>`,"err");
       console.log("cotizar-v2 resultado:", d);
     } catch(e){ showMsg(`❌ Error de conexión: ${esc(e.message)}`,"err"); }
