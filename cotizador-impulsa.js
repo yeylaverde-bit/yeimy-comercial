@@ -70,17 +70,22 @@ async function resolverCliente(jwt, { cedula, nombre, apellido, email, telefono,
   const hit = (bd.Datos || [])[0];
   if (hit && (hit.ID || hit.IDTercero)) return { idTercero: hit.ID || hit.IDTercero, creado: false, raw: hit };
 
-  // Crear contacto (payload mínimo con dirección preferida)
-  const partes = String(nombre || '').trim().split(/\s+/);
+  // Crear contacto — forma EXACTA de Impulsa (Contactos/Actualizar).
+  // Clave: la cédula va en "Nit"; nombres en Nombre1/Apellido1; IDs numéricos.
+  const partes = String(nombre || '').trim().split(/\s+/).filter(Boolean);
   const body = {
-    ID: 0, TipoDocumento: tipoDocumento, NumeroDocumento: cedula,
-    PrimerNombre: apellido ? (partes[0] || nombre) : (partes[0] || nombre),
-    PrimerApellido: apellido || (partes.slice(1).join(' ') || '.'),
-    Email: email || '', Telefono2: telefono || '', CodigoGenero: genero,
-    IDEstadoCivil: -1, IDNivelEstudio: -1, IDEstrato: -1, IDNivelIngresos: -1,
-    PersonasACargo: 0, ClubPulsar: false, CilindrajeAspiracional: 0,
+    ID: null, IDTipoContacto: -1,
+    IDGenero: -1,                          // -1 = no especificado (no bloquea la creación)
+    IDTipoDocumento: Number(tipoDocumento) || 127,   // 127 = Cédula de ciudadanía
+    Nit: cedula,
+    Nombre1: partes[0] || nombre || '.', Nombre2: null,
+    Apellido1: apellido || (partes.slice(1).join(' ') || '.'), Apellido2: null,
+    Telefono1: '', Telefono2: telefono || '', Telefono3: '', Email: email || '',
+    CantidadMotos: -1, Nacimiento: null, Activo: true, AutorizaHabeasData: true, Sistema: null,
+    IDSegmentoComercial: -1, IDSegmentoPosventa: -1, IDSegmentoAuteco: -1, IDUso: -1,
+    IDActividadEconomica: -1, IDEstadoCivil: -1, IDNivelEstudio: -1, IDEstrato: -1,
+    IDNivelIngresos: -1, PersonasACargo: 0, ClubPulsar: false, CilindrajeAspiracional: 0,
     ListaDirecciones: [{ ID: 0, IDTipoDireccion: 0, IDDepartamento: idDepartamento > 0 ? idDepartamento : -1, IDCiudad: idCiudad > 0 ? idCiudad : -1, Direccion: '', Preferida: true }],
-    IDEstablecimiento: CONST.IDEstablecimiento,
   };
   const cr = await fetch(`${SVC}/Contactos/Actualizar`, { method: 'POST', headers: H(jwt), body: JSON.stringify(body) });
   const cd = await cr.json().catch(() => ({}));
