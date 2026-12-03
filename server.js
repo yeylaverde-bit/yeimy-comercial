@@ -3665,12 +3665,15 @@ function clasificarMarca(txt) {
 // ETIQUETA (venta, cotizado, perdido…) tanto como en el estado. Preferimos la
 // etiqueta; si no dice etapa, usamos el estado si es una etapa válida; si no, "nuevo".
 function etapaReporte(L) {
+  // "Vendido" SOLO cuando está verificado en el estado (ventas reales marcadas,
+  // p.ej. las de Siigo). La etiqueta "venta" suelta (que puede venir de la línea
+  // compartida) NO cuenta como venta propia: queda como "cotizado" (pipeline).
+  if (L.estado === "vendido") return "vendido";
   const et = String(L.etiqueta || "").toLowerCase();
-  if (/vend|venta/.test(et)) return "vendido";
-  if (/cotiz/.test(et)) return "cotizado";
+  if (/cotiz|venta|vend/.test(et)) return "cotizado";
   if (/visita/.test(et)) return "visita";
   if (/perd|anul/.test(et)) return "perdido";
-  const validos = ["nuevo", "cotizado", "visita", "vendido", "perdido"];
+  const validos = ["nuevo", "cotizado", "visita", "perdido"];
   return validos.includes(L.estado) ? L.estado : "nuevo";
 }
 app.get("/api/whatsapp/reporte", requireAuth, (req, res) => {
