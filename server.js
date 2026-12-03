@@ -4064,11 +4064,14 @@ app.post("/api/whatsapp/importar", requireAuth, requireAdmin, (req, res) => {
     if (tel.length < 10) continue;
     const prev = leads[tel];
     if (!prev) nuevos++; else actualizados++;
+    // Si el lead viene como VENTA con fecha, la fecha de venta manda (así el
+    // reporte filtrado por mes cuenta la venta en su mes real, no en el del chat).
+    const esVenta = l.estado === "vendido" && l.ultimoMsg;
     leads[tel] = {
       telefono: tel,
       nombre: l.nombre || (prev && prev.nombre) || "",
-      primerMsg: (prev && prev.primerMsg) || l.primerMsg || l.ultimoMsg || Date.now(),
-      ultimoMsg: Math.max((prev && prev.ultimoMsg) || 0, l.ultimoMsg || 0) || Date.now(),
+      primerMsg: esVenta ? l.ultimoMsg : ((prev && prev.primerMsg) || l.primerMsg || l.ultimoMsg || Date.now()),
+      ultimoMsg: esVenta ? l.ultimoMsg : (Math.max((prev && prev.ultimoMsg) || 0, l.ultimoMsg || 0) || Date.now()),
       ultimoTexto: String(l.ultimoTexto || (prev && prev.ultimoTexto) || "").slice(0, 300),
       nMsgs: Math.max((prev && prev.nMsgs) || 0, l.nMsgs || 1),
       estado: l.estado || (prev && prev.estado) || "nuevo",
