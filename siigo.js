@@ -518,6 +518,9 @@ function canonVendedor(nombre) {
   // une una letra suelta con la palabra siguiente: "M IGUEL" -> "MIGUEL"
   s = s.replace(/\b([A-ZÑ])\s+(?=[A-ZÑ])/g, "$1");
   if (ALIAS_VENDEDOR[s]) s = ALIAS_VENDEDOR[s];
+  // Unifica TODAS las variantes del nombre de Yeimy (YEIMI / YEIMIY / YEIMY /
+  // JEIMY / YEIMI LAVERDE…) en una sola fila, para que no se le parta el conteo.
+  if (/^(YEIM|JEIM|YEYM|JEYM)[A-Z]*( LAVERDE)?$/.test(s)) s = "YEIMI";
   return s || null;
 }
 
