@@ -2764,7 +2764,8 @@
       "foto": "kymco_agility_fusion_124_6cc.jpg",
       "foto_hero": "kymco_agility_fusion_124_6cc_hero.jpg",
       "ficha_pdf": "kymco_agility_fusion_124_6cc.pdf",
-      "credito": 10725875
+      "credito": 10725875,
+      "bonoTexto": "SOAT + Matrícula gratis"
     },
     {
       "modelo": "NTORQ 125",
@@ -3042,9 +3043,9 @@
       "categoria": "Automáticas o Scooter",
       "cilindraje": "124,6 cc",
       "anio": "2027",
-      "cuota_inicial": 1591775,
-      "comercial": 7649000,
-      "contado": 8371000,
+      "cuota_inicial": 1489000,
+      "comercial": 6749000,
+      "contado": 7471000,
       "bono": null,
       "colores": [
         {
@@ -3197,7 +3198,7 @@
       "foto": "victory_new_life_125_tk.jpg",
       "foto_hero": "victory_new_life_125_tk_hero.jpg",
       "ficha_pdf": "victory_new_life_125_tk.pdf",
-      "credito": 8475875
+      "credito": 7575875
     },
     {
       "modelo": "MRX 125 TK",
@@ -3205,9 +3206,9 @@
       "categoria": "Todo Terreno",
       "cilindraje": "124,7 cc",
       "anio": "2026",
-      "cuota_inicial": 1740775,
-      "comercial": 9139000,
-      "contado": 9861000,
+      "cuota_inicial": 1574000,
+      "comercial": 7639000,
+      "contado": 8361000,
       "bono": null,
       "colores": [
         {
@@ -3377,7 +3378,7 @@
       "foto": "victory_mrx_125_tk.jpg",
       "foto_hero": "victory_mrx_125_tk_hero.jpg",
       "ficha_pdf": "victory_mrx_125_tk.pdf",
-      "credito": 9965875
+      "credito": 8465875
     },
     {
       "modelo": "MRX 200",
@@ -3385,9 +3386,9 @@
       "categoria": "Todo Terreno",
       "cilindraje": "199,6 cc",
       "anio": "2027",
-      "cuota_inicial": 2243775,
-      "comercial": 12090000,
-      "contado": 13020000,
+      "cuota_inicial": 2103000,
+      "comercial": 10790000,
+      "contado": 11720000,
       "bono": null,
       "colores": [
         {
@@ -3560,7 +3561,8 @@
       "foto": "victory_mrx_200.jpg",
       "foto_hero": "victory_mrx_200_hero.jpg",
       "ficha_pdf": "victory_mrx_200.pdf",
-      "credito": 13124775
+      "credito": 11824775,
+      "bonoTexto": "SOAT + Matrícula gratis"
     },
     {
       "modelo": "MRX ARIZONA",
@@ -3568,9 +3570,9 @@
       "categoria": "Todo Terreno",
       "cilindraje": "199,5 cc",
       "anio": "2027",
-      "cuota_inicial": 2293775,
-      "comercial": 12590000,
-      "contado": 13520000,
+      "cuota_inicial": 2153000,
+      "comercial": 11290000,
+      "contado": 12220000,
       "bono": null,
       "colores": [
         {
@@ -3723,7 +3725,7 @@
       "foto": "victory_mrx_arizona.jpg",
       "foto_hero": "victory_mrx_arizona_hero.jpg",
       "ficha_pdf": "victory_mrx_arizona.pdf",
-      "credito": 13624775
+      "credito": 12324775
     },
     {
       "modelo": "MRX ARIZONA FOX TK",
@@ -3731,9 +3733,9 @@
       "categoria": "Todo Terreno",
       "cilindraje": "199,5 cc",
       "anio": "2027",
-      "cuota_inicial": 2293775,
-      "comercial": 12590000,
-      "contado": 13520000,
+      "cuota_inicial": 2196000,
+      "comercial": 11690000,
+      "contado": 12620000,
       "bono": null,
       "colores": [
         {
@@ -3886,7 +3888,7 @@
       "foto": "victory_mrx_arizona_fox_tk.jpg",
       "foto_hero": "victory_mrx_arizona_fox_tk_hero.jpg",
       "ficha_pdf": "victory_mrx_arizona_fox_tk.pdf",
-      "credito": 13624775
+      "credito": 12724775
     },
     {
       "modelo": "MRX ARIZONA XPLORE",
@@ -3894,7 +3896,7 @@
       "categoria": "Todo Terreno",
       "cilindraje": "199,5 cc",
       "anio": "2027",
-      "cuota_inicial": 2243775,
+      "cuota_inicial": 2244000,
       "comercial": 12090000,
       "contado": 13020000,
       "bono": null,
@@ -4056,9 +4058,9 @@
       "categoria": "Todo Terreno",
       "cilindraje": "124,7 cc",
       "anio": "2027",
-      "cuota_inicial": 1805875,
-      "comercial": 9790000,
-      "contado": 10512000,
+      "cuota_inicial": 1595000,
+      "comercial": 7889000,
+      "contado": 8611000,
       "bono": null,
       "colores": [
         {
@@ -4228,7 +4230,7 @@
       "foto": "victory_mrx125_fox_tk.jpg",
       "foto_hero": "victory_mrx125_fox_tk_hero.jpg",
       "ficha_pdf": "victory_mrx125_fox_tk.pdf",
-      "credito": 10616875
+      "credito": 8715875
     },
     {
       "modelo": "MRX125 TK",
@@ -4236,9 +4238,9 @@
       "categoria": "Todo Terreno",
       "cilindraje": "124,7 cc",
       "anio": "2026",
-      "cuota_inicial": 1740775,
-      "comercial": 9139000,
-      "contado": 9861000,
+      "cuota_inicial": 1574000,
+      "comercial": 7639000,
+      "contado": 8361000,
       "bono": null,
       "colores": [
         {
@@ -4408,7 +4410,7 @@
       "foto": "victory_mrx125_tk.jpg",
       "foto_hero": "victory_mrx125_tk_hero.jpg",
       "ficha_pdf": "victory_mrx125_tk.pdf",
-      "credito": 9965875
+      "credito": 8465875
     },
     {
       "modelo": "MRX150 FOX TK",
@@ -4416,9 +4418,9 @@
       "categoria": "Todo Terreno",
       "cilindraje": "149,2 cc",
       "anio": "2027",
-      "cuota_inicial": 2039000,
-      "comercial": 10340000,
-      "contado": 11240000,
+      "cuota_inicial": 1890000,
+      "comercial": 8990000,
+      "contado": 9890000,
       "bono": null,
       "colores": [
         {
@@ -4579,7 +4581,7 @@
       "foto": "victory_mrx150_fox_tk.jpg",
       "foto_hero": "victory_mrx150_fox_tk_hero.jpg",
       "ficha_pdf": "victory_mrx150_fox_tk.pdf",
-      "credito": 11345000
+      "credito": 9995000
     },
     {
       "modelo": "MRX150 TK",
@@ -4587,9 +4589,9 @@
       "categoria": "Todo Terreno",
       "cilindraje": "149,2 cc",
       "anio": "2027",
-      "cuota_inicial": 1989000,
-      "comercial": 9840000,
-      "contado": 10740000,
+      "cuota_inicial": 1851000,
+      "comercial": 8590000,
+      "contado": 9490000,
       "bono": null,
       "colores": [
         {
@@ -4750,7 +4752,7 @@
       "foto": "victory_mrx150_tk.jpg",
       "foto_hero": "victory_mrx150_tk_hero.jpg",
       "ficha_pdf": "victory_mrx150_tk.pdf",
-      "credito": 10845000
+      "credito": 9595000
     },
     {
       "modelo": "SPORT 100 ELS SP",
@@ -5192,7 +5194,7 @@
       "categoria": "Motocarros",
       "cilindraje": "272 cc",
       "anio": "2027",
-      "cuota_inicial": 8420000,
+      "cuota_inicial": 12000000,
       "comercial": 24649000,
       "contado": 26335000,
       "bono": null,
@@ -6603,9 +6605,9 @@
       "categoria": "de Trabajo y Transporte",
       "cilindraje": "124,7 cc",
       "anio": "2027",
-      "cuota_inicial": 1476775,
-      "comercial": 6499000,
-      "contado": 7221000,
+      "cuota_inicial": 1413000,
+      "comercial": 5949000,
+      "contado": 6671000,
       "bono": null,
       "colores": [
         {
@@ -6763,7 +6765,7 @@
       "foto": "https://auteco.vteximg.com.br/arquivos/ids/1509003/moto_victory_advancer125_negro_2026_foto01.png?v=639100643520630000",
       "foto_hero": "https://auteco.vteximg.com.br/arquivos/ids/1509004/moto_victory_advancer125_negro_2026_foto02.jpg?v=639100643520800000",
       "ficha_pdf": null,
-      "credito": 7325875
+      "credito": 6775875
     },
     {
       "modelo": "SWITCH 125",
@@ -6771,9 +6773,9 @@
       "categoria": "Automáticas o Scooter",
       "cilindraje": "124,8 cc",
       "anio": "2027",
-      "cuota_inicial": 1616775,
-      "comercial": 7899000,
-      "contado": 8621000,
+      "cuota_inicial": 1566000,
+      "comercial": 7449000,
+      "contado": 8171000,
       "bono": null,
       "colores": [
         {
@@ -6905,7 +6907,7 @@
       "foto": "https://auteco.vteximg.com.br/arquivos/ids/1590114/360-moto_victory_switch125_gris_naranja_2026_foto01.png?v=639203568255670000",
       "foto_hero": "https://auteco.vteximg.com.br/arquivos/ids/1590115/360-moto_victory_switch125_gris_naranja_2026_foto02.jpg?v=639203568255800000",
       "ficha_pdf": null,
-      "credito": 8725875
+      "credito": 8275875
     },
     {
       "modelo": "NITRO 125",
@@ -6913,10 +6915,10 @@
       "categoria": "de Trabajo y Transporte",
       "cilindraje": "124,8 cc",
       "anio": "2027",
-      "cuota_inicial": 1516775,
-      "comercial": 6899000,
-      "contado": 7621000,
-      "bono": null,
+      "cuota_inicial": 1384000,
+      "comercial": 5749000,
+      "contado": 6471000,
+      "bono": 300000,
       "colores": [
         {
           "nombre": "Gris Grafito Café",
@@ -7067,7 +7069,7 @@
       "foto": "https://auteco.vteximg.com.br/arquivos/ids/1514619/moto_victory_nitro125_gris_naranja_2026_foto01.png?v=639123949225400000",
       "foto_hero": "https://auteco.vteximg.com.br/arquivos/ids/1514620/moto_victory_nitro125_gris_naranja_2026_foto02.jpg?v=639123949225530000",
       "ficha_pdf": null,
-      "credito": 7725875
+      "credito": 6575875
     },
     {
       "modelo": "X1 FI 125",
@@ -7075,9 +7077,9 @@
       "categoria": "de Trabajo y Transporte",
       "cilindraje": "124,9 cc",
       "anio": "2027",
-      "cuota_inicial": 1621775,
-      "comercial": 7949000,
-      "contado": 8671000,
+      "cuota_inicial": 1531000,
+      "comercial": 7149000,
+      "contado": 7871000,
       "bono": null,
       "colores": [
         {
@@ -7220,7 +7222,8 @@
       "foto": "https://auteco.vteximg.com.br/arquivos/ids/1508914/moto_victory_x1_125_gris_azul_2025_foto01.png?v=639100619359830000",
       "foto_hero": "https://auteco.vteximg.com.br/arquivos/ids/1508915/moto_victory_x1_125_gris_azul_2025_foto02.jpg?v=639100619360000000",
       "ficha_pdf": null,
-      "credito": 8775875
+      "credito": 7975875,
+      "bonoTexto": "SOAT + Matrícula gratis"
     },
     {
       "modelo": "BET ABS",

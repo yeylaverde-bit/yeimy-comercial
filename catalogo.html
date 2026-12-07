@@ -443,6 +443,7 @@ function abrir(i){
         <div class="pbox num">
           <div class="row big"><span class="l">Precio</span><span class="v">${cop(precio)||"Consultar"}</span></div>
           ${m.bono>0?`<div class="row bono"><span class="l">Bono de descuento</span><span class="v">− ${cop(m.bono)}</span></div>`:""}
+          ${m.bonoTexto?`<div class="row bono"><span class="l">🎁 Bono Moto Navidad</span><span class="v">${esc(m.bonoTexto)}</span></div>`:""}
           <div class="row ini"><span class="l">Cuota inicial</span><span class="v">${cop(m.cuota_inicial)||"Consultar"}</span></div>
           <div class="row"><span class="l">De contado (con papeles)</span><span class="v">${cop(m.contado)||"Consultar"}</span></div>
           ${m.credito?`<div class="row"><span class="l">A crédito (con prenda)</span><span class="v">${cop(m.credito)}</span></div>`:""}
