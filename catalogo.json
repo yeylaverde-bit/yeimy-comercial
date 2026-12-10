@@ -2774,9 +2774,9 @@
       "categoria": "Automáticas o Scooter",
       "cilindraje": "124.79 CC",
       "anio": "2027",
-      "cuota_inicial": 1646875,
-      "comercial": 8199999,
-      "contado": 8921999,
+      "cuota_inicial": 1626875,
+      "comercial": 7999999,
+      "contado": 8721999,
       "bono": 300000,
       "colores": [
         {
@@ -2901,7 +2901,7 @@
       "foto": "tvs_ntorq_125.jpg",
       "foto_hero": "tvs_ntorq_125_hero.jpg",
       "ficha_pdf": "tvs_ntorq_125.pdf",
-      "credito": 9026874
+      "credito": 8826874
     },
     {
       "modelo": "NTORQ 125 XCONNECT",
