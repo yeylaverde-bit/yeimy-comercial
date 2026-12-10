@@ -1,5 +1,5 @@
 {
-  "generado": "2026-11-05",
+  "generado": "2026-12-10",
   "asesora": "Yeimy Laverde",
   "cargo": "Asesora Comercial",
   "telefono": "+57 324 441 4390",
@@ -1809,7 +1809,7 @@
       "cuota_inicial": 1646875,
       "comercial": 8199999,
       "contado": 8921999,
-      "bono": 600000,
+      "bono": null,
       "colores": [
         {
           "nombre": "Gris California - Dorada",
@@ -1944,7 +1944,7 @@
       "cuota_inicial": 1646875,
       "comercial": 8199999,
       "contado": 8921999,
-      "bono": 600000,
+      "bono": null,
       "colores": [
         {
           "nombre": "Gris California - Dorada",
@@ -2079,7 +2079,7 @@
       "cuota_inicial": 1646875,
       "comercial": 8199999,
       "contado": 8921999,
-      "bono": 600000,
+      "bono": null,
       "colores": [
         {
           "nombre": "Gris California - Dorada",
@@ -2765,7 +2765,8 @@
       "foto_hero": "kymco_agility_fusion_124_6cc_hero.jpg",
       "ficha_pdf": "kymco_agility_fusion_124_6cc.pdf",
       "credito": 10725875,
-      "bonoTexto": "SOAT + Matrícula gratis"
+      "bonoTexto": "SOAT + Matrícula gratis",
+      "bono_texto": "SOAT + matrícula gratis"
     },
     {
       "modelo": "NTORQ 125",
@@ -3562,7 +3563,8 @@
       "foto_hero": "victory_mrx_200_hero.jpg",
       "ficha_pdf": "victory_mrx_200.pdf",
       "credito": 11824775,
-      "bonoTexto": "SOAT + Matrícula gratis"
+      "bonoTexto": "SOAT + Matrícula gratis",
+      "bono_texto": "SOAT + matrícula gratis"
     },
     {
       "modelo": "MRX ARIZONA",
@@ -4908,7 +4910,7 @@
       "cuota_inicial": 1235000,
       "comercial": 4999999,
       "contado": 5629999,
-      "bono": null,
+      "bono": 500000,
       "colores": [
         {
           "nombre": "Negro Nebulosa - Roja",
@@ -5468,9 +5470,9 @@
       "categoria": "de Trabajo y Transporte",
       "cilindraje": "124,5 cc",
       "anio": "2027",
-      "cuota_inicial": 1626875,
-      "comercial": 7999999,
-      "contado": 8721999,
+      "cuota_inicial": 1526875,
+      "comercial": 6999999,
+      "contado": 7721999,
       "bono": null,
       "colores": [
         {
@@ -5603,7 +5605,7 @@
       "foto": "https://auteco.vteximg.com.br/arquivos/ids/1600136/TVS-NEO-125-FI-Negro-360-02.webp?v=639239029466800000",
       "foto_hero": "https://auteco.vteximg.com.br/arquivos/ids/1600136/TVS-NEO-125-FI-Negro-360-02.webp?v=639239029466800000",
       "ficha_pdf": null,
-      "credito": 8826874
+      "credito": 7826874
     },
     {
       "modelo": "DAZZ 110",
@@ -7223,7 +7225,8 @@
       "foto_hero": "https://auteco.vteximg.com.br/arquivos/ids/1508915/moto_victory_x1_125_gris_azul_2025_foto02.jpg?v=639100619360000000",
       "ficha_pdf": null,
       "credito": 7975875,
-      "bonoTexto": "SOAT + Matrícula gratis"
+      "bonoTexto": "SOAT + Matrícula gratis",
+      "bono_texto": "SOAT + matrícula gratis"
     },
     {
       "modelo": "BET ABS",

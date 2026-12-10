@@ -358,7 +358,7 @@ async function init(){
   document.getElementById("stMarcas").textContent = new Set(motos.map(m=>m.marca)).size;
   const minP = Math.min(...motos.map(m=>(m.credito||m.contado||m.comercial)).filter(v=>v>0));
   document.getElementById("stDesde").textContent = "$" + (minP/1e6).toLocaleString("es-CO",{maximumFractionDigits:1}) + " M";
-  document.getElementById("ribbonCount").textContent = motos.filter(m=>m.bono>0).length;
+  document.getElementById("ribbonCount").textContent = motos.filter(m=>m.bono>0||m.bono_texto).length;
   const heroM = motos.find(m=>m.modelo==="RAIDER 125") || motos.find(m=>m.foto);
   if (heroM) {
     const h = document.getElementById("heroImg"); h.src = IMG(heroM.foto); h.alt = heroM.marca + " " + heroM.modelo;
@@ -410,13 +410,13 @@ function filtradas(){
   let arr = DATA.motos.filter(m=>{
     if (fCat!=="Todas" && m.categoria!==fCat) return false;
     if (fMarca!=="Todas" && m.marca!==fMarca) return false;
-    if (soloBono && !(m.bono>0)) return false;
+    if (soloBono && !(m.bono>0||m.bono_texto)) return false;
     if (q){ const blob=(m.modelo+" "+m.marca+" "+m.categoria+" "+m.cilindraje).toLowerCase(); if(!blob.includes(q)) return false; }
     return true;
   });
   if (orden==="asc") arr = arr.slice().sort((a,b)=>(a.comercial||9e9)-(b.comercial||9e9));
   if (orden==="desc") arr = arr.slice().sort((a,b)=>(b.comercial||0)-(a.comercial||0));
-  if (orden==="bono") arr = arr.slice().sort((a,b)=>((b.bono||0)>0?1:0)-((a.bono||0)>0?1:0) || (b.bono||0)-(a.bono||0));
+  if (orden==="bono") arr = arr.slice().sort((a,b)=>(((b.bono>0||b.bono_texto)?1:0)-((a.bono>0||a.bono_texto)?1:0)) || (b.bono||0)-(a.bono||0));
   if (orden==="rec") arr = arr.slice().sort((a,b)=>(MAS_VENDIDAS.includes(b.modelo)?1:0)-(MAS_VENDIDAS.includes(a.modelo)?1:0));
   return arr;
 }
@@ -439,14 +439,14 @@ function render(){
     return `<article class="card">
       <div class="top">
         <span class="mk ${esc(m.marca)}">${esc(m.marca)}</span>
-        ${tiene?`<span class="tag">Bono ${cop(m.bono)}</span>`:top?'<span class="tag">La más vendida</span>':nuevo?'<span class="tag new">Nuevo</span>':''}
+        ${tiene?`<span class="tag">Bono ${cop(m.bono)}</span>`:m.bono_texto?'<span class="tag">Bono convenio</span>':top?'<span class="tag">La más vendida</span>':nuevo?'<span class="tag new">Nuevo</span>':''}
         <div class="ph" data-i="${idx}">${m.foto?`<img loading="lazy" src="${esc(IMG(m.foto))}" alt="${esc(m.marca+' '+m.modelo)}">`:""}</div>
       </div>
       <div class="body">
         <div class="bn">${esc(m.marca)}</div>
         <h3>${esc(m.modelo)}</h3>
         <div class="cc">${esc(m.cilindraje||"")}${m.anio?' · Modelo '+esc(m.anio):''}</div>
-        ${tiene?`<div class="bonoflag">${BONO_ICON} Bono convenio ${cop(m.bono)}</div>`:""}
+        ${tiene?`<div class="bonoflag">${BONO_ICON} Bono convenio ${cop(m.bono)}</div>`:m.bono_texto?`<div class="bonoflag">${BONO_ICON} Bono convenio: ${esc(m.bono_texto)}</div>`:""}
         <div class="price num"><small>PRECIO DE LA MOTO</small>${cop(precio)||"Consultar"}${tiene?`<span class="was">Antes ${cop(base)}</span>`:""}</div>
         ${swatches(m)}
         <div class="actions">
@@ -479,7 +479,7 @@ function abrir(i){
         <div class="cc">${esc(CAT_NOMBRE(m.categoria))}${m.cilindraje?' · '+esc(m.cilindraje):''}${m.anio?' · Modelo '+esc(m.anio):''}</div>
         <div class="pbox num">
           <div class="row big"><span class="l">Precio de la moto</span><span class="v">${cop(precio)||"Consultar"}</span></div>
-          ${m.bono>0?`<div class="row bono"><span class="l">Bono del convenio</span><span class="v">− ${cop(m.bono)}</span></div>`:""}
+          ${m.bono>0?`<div class="row bono"><span class="l">Bono del convenio</span><span class="v">− ${cop(m.bono)}</span></div>`:m.bono_texto?`<div class="row bono"><span class="l">Bono del convenio</span><span class="v">${esc(m.bono_texto)}</span></div>`:""}
         </div>
         <div class="disc">El precio ya incluye los papeles de tránsito (matrícula). <b>Con el convenio de Seracis no necesitas cuota inicial.</b> Precios referenciales, sujetos a confirmación en punto de venta.</div>
         <div class="pd-btns">
