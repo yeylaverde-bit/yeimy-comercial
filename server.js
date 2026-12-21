@@ -3941,6 +3941,14 @@ app.get("/api/whatsapp/robados", requireAuth, requireAdmin, async (req, res) => 
     }
     if (!telefono) continue; // no es cliente mío
 
+    // Solo robo REAL: le escribí/atendí ANTES de que lo facturaran, y hubo
+    // conversación real (2+ msgs). Esto descarta el blast masivo de catálogo
+    // (1 msg, posterior a la venta) que inflaba la lista con compradores viejos.
+    const L = leads[telefono] || {};
+    const fFactura = f.date ? new Date(f.date) : null;
+    const fChat = L.primerMsg ? new Date(L.primerMsg) : null;
+    if (!(fChat && fFactura && fChat <= fFactura && (L.nMsgs || 0) >= 2)) continue;
+
     const key = telefono + "|" + motos.join(",") + "|" + vendedor;
     if (vistos.has(key)) continue; vistos.add(key);
     alertas.push({
@@ -3952,6 +3960,8 @@ app.get("/api/whatsapp/robados", requireAuth, requireAdmin, async (req, res) => 
       vendedor,
       fecha: f.date || "",
       via,
+      misMensajes: L.nMsgs || 0,
+      primerContacto: L.primerMsg ? new Date(L.primerMsg).toISOString().slice(0, 10) : "",
       factura: f.name || `${f.prefix || ""}-${f.number}`,
     });
   }
