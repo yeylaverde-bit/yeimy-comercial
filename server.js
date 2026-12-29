@@ -3541,6 +3541,7 @@ app.post("/webhook", (req, res) => {
           waGuardarMensaje({ ts: new Date(ts).toISOString(), telefono, nombre, tipo: m.type, texto, id: m.id, direccion: "entrante", mediaId: mediaId || undefined, mime: mime || undefined });
           waUpsertLead(telefono, nombre, texto, ts);
           console.log(`[WA] msg de ${telefono} (${nombre || "?"}): ${String(texto).slice(0, 60)}`);
+          if (AUTOREPLY_TIPOS.has(m.type)) waAgendarAutoRespuesta(telefono, nombre);
         }
       }
     }
@@ -3618,6 +3619,92 @@ function mensajesParaIA(msgs) {
   while (out.length && out[0].role === "assistant") out.shift();
   return out;
 }
+
+// --- AUTO-RESPUESTA (opción A): el bot contesta solo con el tono de Yeimy ----
+// Se dispara desde el webhook con cada mensaje entrante de texto. Protecciones:
+//  1) Se puede apagar con WHATSAPP_AUTOREPLY=off (por defecto está ENCENDIDA).
+//  2) No responde a clientes marcados "vendido" o "perdido" (ya compró / no sigue).
+//  3) No pisa a Yeimy: si ella (humana) respondió en los últimos 15 min, calla.
+//  4) Debounce de 7 s: si el cliente manda varios mensajes seguidos, espera a que
+//     termine y responde UNA sola vez leyendo todo el hilo.
+const WA_AUTOREPLY = String(process.env.WHATSAPP_AUTOREPLY || "on").toLowerCase();
+const AUTOREPLY_ON = !["0", "off", "no", "false", "apagado"].includes(WA_AUTOREPLY);
+const AUTOREPLY_TIPOS = new Set(["text", "button", "interactive"]);
+const AUTOREPLY_HUMANO_MS = 15 * 60 * 1000; // ventana en que Yeimy "tiene" el chat
+const AUTOREPLY_DEBOUNCE_MS = 7000;
+const _autoTimers = new Map();
+
+function waAgendarAutoRespuesta(telefono, nombre) {
+  if (!AUTOREPLY_ON || !anthropic || !WA_TOKEN || !WA_PHONE_ID) return;
+  const key = String(telefono);
+  if (_autoTimers.has(key)) clearTimeout(_autoTimers.get(key));
+  const t = setTimeout(() => { _autoTimers.delete(key); waAutoResponder(key, nombre); }, AUTOREPLY_DEBOUNCE_MS);
+  if (t.unref) t.unref();
+  _autoTimers.set(key, t);
+}
+
+async function waAutoResponder(telefono, nombre) {
+  try {
+    if (!AUTOREPLY_ON || !anthropic || !WA_TOKEN || !WA_PHONE_ID) return;
+    // Historial del teléfono
+    const msgs = [];
+    try {
+      const lineas = fs.readFileSync(WA_MSGS_PATH, "utf8").split("\n").filter(Boolean);
+      for (const l of lineas) { try { const r = JSON.parse(l); if (String(r.telefono) === String(telefono)) msgs.push(r); } catch {} }
+    } catch {}
+    if (!msgs.length) return;
+
+    // Guard 2: no molestar a ventas cerradas / perdidas
+    let estado = "nuevo";
+    try { const leads = JSON.parse(fs.readFileSync(WA_LEADS_PATH, "utf8")); estado = (leads[telefono] && leads[telefono].estado) || "nuevo"; } catch {}
+    if (["vendido", "perdido"].includes(String(estado).toLowerCase())) return;
+
+    const ahora = Date.now();
+    // Guard 3: si Yeimy (humana, agente != bot-ia) respondió hace poco, no la piso
+    const ultHumano = msgs
+      .filter(m => m.direccion === "saliente" && m.agente && m.agente !== "bot-ia")
+      .map(m => new Date(m.ts).getTime())
+      .sort((a, b) => b - a)[0] || 0;
+    if (ultHumano && (ahora - ultHumano) < AUTOREPLY_HUMANO_MS) return;
+
+    // Guard: el último mensaje del hilo debe ser del cliente (entrante)
+    const ordenados = [...msgs].sort((a, b) => new Date(a.ts) - new Date(b.ts));
+    const ultimo = ordenados[ordenados.length - 1];
+    if (!ultimo || ultimo.direccion !== "entrante") return;
+
+    const mensajes = mensajesParaIA(msgs).slice(-30);
+    if (!mensajes.length) return;
+
+    const result = await anthropic.messages.create({
+      model: "claude-sonnet-5-6",
+      max_tokens: 500,
+      system: cargarCerebro(),
+      messages: mensajes,
+    });
+    const crudo = (result.content.find(b => b.type === "text") || {}).text || "";
+    const texto = limpiarSugerencia(crudo);
+    if (!texto) return;
+
+    const r = await fetch(`${WA_GRAPH}/${WA_PHONE_ID}/messages`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${WA_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ messaging_product: "whatsapp", to: telefono, type: "text", text: { body: texto } }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (r.ok && data && data.messages) {
+      const ts = Date.now();
+      waGuardarMensaje({ ts: new Date(ts).toISOString(), telefono, nombre: "", tipo: "text", texto, id: (data.messages[0] || {}).id, direccion: "saliente", agente: "bot-ia" });
+      try {
+        const leads = JSON.parse(fs.readFileSync(WA_LEADS_PATH, "utf8"));
+        if (leads[telefono]) { leads[telefono].ultimoMsg = ts; leads[telefono].ultimoTexto = texto.slice(0, 300); fs.writeFileSync(WA_LEADS_PATH, JSON.stringify(leads, null, 2), "utf8"); }
+      } catch {}
+      console.log(`[WA] 🤖 auto-respuesta → ${telefono}: ${texto.slice(0, 60)}`);
+    } else {
+      console.error("[WA] auto-respuesta falló:", (data && data.error && data.error.message) || r.status);
+    }
+  } catch (e) { console.error("[WA] auto-responder error:", e.message); }
+}
+
 app.post("/api/whatsapp/sugerir", requireAuth, async (req, res) => {
   if (!anthropic) return res.status(500).json({ ok: false, error: "Falta la ANTHROPIC_API_KEY en el servidor (Render → Environment)." });
   const tel = String((req.body || {}).telefono || "").replace(/[^0-9]/g, "");
