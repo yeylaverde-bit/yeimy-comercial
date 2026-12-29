@@ -3633,7 +3633,6 @@ app.post("/api/whatsapp/sugerir", requireAuth, async (req, res) => {
     const result = await anthropic.messages.create({
       model: "claude-sonnet-5-6",
       max_tokens: 500,
-      temperature: 0.6,
       system: cargarCerebro(),
       messages: mensajes,
     });
