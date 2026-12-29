@@ -1019,7 +1019,7 @@ FORMATO DE RESPUESTA (JSON exacto, SIN texto extra)
 Si no puedes leer algún campo, usa "" o 0. Si la imagen no es una factura legible, devuelve {"factura":{}, "motos": []}.`;
 
     const result = await anthropic.messages.create({
-      model: "claude-opus-4-7",
+      model: "claude-opus-5-6",
       max_tokens: 4096,
       messages: [{
         role: "user",
@@ -1105,7 +1105,7 @@ Reglas:
 Si el PDF no es una circular de precios, devuelve {"modelos": []}.`;
 
     const result = await anthropic.messages.create({
-      model: "claude-sonnet-4-5",
+      model: "claude-sonnet-5-6",
       max_tokens: 8192,
       messages: [{
         role: "user",
@@ -1182,7 +1182,7 @@ Devuelve SOLO un JSON válido con este formato exacto, sin texto extra:
 Si no puedes leer algún campo, usa "". Si la imagen no es un sticker de GPS, devuelve {"imei":"","iccid":"","serial":"","modelo":""}.`;
 
     const result = await anthropic.messages.create({
-      model: "claude-sonnet-4-5",
+      model: "claude-sonnet-5-6",
       max_tokens: 512,
       messages: [{
         role: "user",
@@ -1289,7 +1289,7 @@ REGLAS:
 Devuelve SOLO el JSON, sin texto adicional, sin markdown.`;
 
     const result = await anthropic.messages.create({
-      model: "claude-opus-4-7",
+      model: "claude-opus-5-6",
       max_tokens: 2048,
       messages: [{
         role: "user",
@@ -1349,7 +1349,7 @@ Reglas:
 Devuelve SOLO el JSON, sin texto adicional.`;
 
     const result = await anthropic.messages.create({
-      model: "claude-opus-4-7",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{
         role: "user",
@@ -3631,7 +3631,7 @@ app.post("/api/whatsapp/sugerir", requireAuth, async (req, res) => {
   if (!mensajes.length) return res.json({ ok: true, sugerencia: "", nota: "Aún no hay mensajes del cliente para sugerir una respuesta." });
   try {
     const result = await anthropic.messages.create({
-      model: "claude-sonnet-4-5",
+      model: "claude-sonnet-5-6",
       max_tokens: 500,
       temperature: 0.6,
       system: cargarCerebro(),
