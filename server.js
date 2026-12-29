@@ -3450,6 +3450,10 @@ app.get("/oportunidad", requireAuth, (req, res) => res.sendFile(path.join(__dirn
 app.get("/catalogo.json", (req, res) => res.sendFile(path.join(__dirname, "catalogo.json")));
 app.use("/catalogo-fotos", express.static(path.join(__dirname, "catalogo-fotos")));
 app.use("/catalogo-fichas", express.static(path.join(__dirname, "catalogo-fichas")));
+// Notas de voz de Yeimy (el bot las envía por WhatsApp; deben ser públicas para que Meta las descargue)
+app.use("/audios", express.static(path.join(__dirname, "audios"), {
+  setHeaders: (res, p) => { if (p.toLowerCase().endsWith(".ogg")) res.setHeader("Content-Type", "audio/ogg"); },
+}));
 
 // --- Sitio público / landing SEO (www.yeimylaverde.com) ---
 // Va ANTES de requireAuth: la página de inicio es pública para posicionar en Google.
@@ -3634,6 +3638,78 @@ const AUTOREPLY_HUMANO_MS = 15 * 60 * 1000; // ventana en que Yeimy "tiene" el c
 const AUTOREPLY_DEBOUNCE_MS = 7000;
 const _autoTimers = new Map();
 
+// Audios (notas de voz de Yeimy) que el bot envía según el marcador [AUDIO:x].
+// Se sirven públicos en /audios; los .ogg viven en la carpeta audios/ del repo.
+const WA_PUBLIC_URL = (process.env.PUBLIC_URL || "https://programa.serviautec.com").replace(/\/+$/, "");
+const WA_AUDIOS = {
+  catalogo: "catalogo.ogg",
+  despues_catalogo: "despues_catalogo.ogg",
+  empleado: "empleado.ogg",
+  empleado2: "empleado2.ogg",
+  extractos: "extractos.ogg",
+  domiciliario: "domiciliario.ogg",
+  cuotas: "cuotas.ogg",
+  codigo: "codigo.ogg",
+  final: "final_ubicacion.ogg",
+};
+
+// Envía un texto por la Cloud API, lo guarda y actualiza el lead.
+async function waEnviarTexto(telefono, texto, agente) {
+  if (!texto || !WA_TOKEN || !WA_PHONE_ID) return false;
+  try {
+    const r = await fetch(`${WA_GRAPH}/${WA_PHONE_ID}/messages`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${WA_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ messaging_product: "whatsapp", to: telefono, type: "text", text: { body: texto } }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (r.ok && data && data.messages) {
+      const ts = Date.now();
+      waGuardarMensaje({ ts: new Date(ts).toISOString(), telefono, nombre: "", tipo: "text", texto, id: (data.messages[0] || {}).id, direccion: "saliente", agente: agente || "bot-ia" });
+      try { const leads = JSON.parse(fs.readFileSync(WA_LEADS_PATH, "utf8")); if (leads[telefono]) { leads[telefono].ultimoMsg = ts; leads[telefono].ultimoTexto = texto.slice(0, 300); fs.writeFileSync(WA_LEADS_PATH, JSON.stringify(leads, null, 2), "utf8"); } } catch {}
+      return true;
+    }
+    console.error("[WA] enviar texto falló:", (data && data.error && data.error.message) || r.status);
+  } catch (e) { console.error("[WA] enviar texto:", e.message); }
+  return false;
+}
+
+// Envía una nota de voz por la Cloud API usando su link público.
+async function waEnviarAudio(telefono, key, agente) {
+  const file = WA_AUDIOS[String(key || "").toLowerCase().trim()];
+  if (!file || !WA_TOKEN || !WA_PHONE_ID) return false;
+  try {
+    const link = `${WA_PUBLIC_URL}/audios/${file}`;
+    const r = await fetch(`${WA_GRAPH}/${WA_PHONE_ID}/messages`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${WA_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ messaging_product: "whatsapp", to: telefono, type: "audio", audio: { link } }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (r.ok && data && data.messages) {
+      waGuardarMensaje({ ts: new Date().toISOString(), telefono, nombre: "", tipo: "audio", texto: "🎤 Audio", id: (data.messages[0] || {}).id, direccion: "saliente", agente: agente || "bot-ia" });
+      console.log(`[WA] 🎤 audio ${file} → ${telefono}`);
+      return true;
+    }
+    console.error("[WA] enviar audio falló:", (data && data.error && data.error.message) || r.status);
+  } catch (e) { console.error("[WA] enviar audio:", e.message); }
+  return false;
+}
+
+// Envía la respuesta del bot EN ORDEN: parte el texto por los marcadores [AUDIO:x]
+// y manda cada trozo (texto / nota de voz) tal como irían en un chat real.
+async function waEnviarSecuencia(telefono, crudo, agente) {
+  const partes = String(crudo).split(/(\[AUDIO:[^\]]+\])/gi);
+  let envioAlgo = false;
+  for (const parte of partes) {
+    const mAud = parte.match(/^\[AUDIO:([^\]]+)\]$/i);
+    if (mAud) { if (await waEnviarAudio(telefono, mAud[1], agente)) envioAlgo = true; continue; }
+    const t = limpiarSugerencia(parte);
+    if (t) { if (await waEnviarTexto(telefono, t, agente)) envioAlgo = true; }
+  }
+  return envioAlgo;
+}
+
 function waAgendarAutoRespuesta(telefono, nombre) {
   if (!AUTOREPLY_ON || !anthropic || !WA_TOKEN || !WA_PHONE_ID) return;
   const key = String(telefono);
@@ -3682,26 +3758,9 @@ async function waAutoResponder(telefono, nombre) {
       messages: mensajes,
     });
     const crudo = (result.content.find(b => b.type === "text") || {}).text || "";
-    const texto = limpiarSugerencia(crudo);
-    if (!texto) return;
-
-    const r = await fetch(`${WA_GRAPH}/${WA_PHONE_ID}/messages`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${WA_TOKEN}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ messaging_product: "whatsapp", to: telefono, type: "text", text: { body: texto } }),
-    });
-    const data = await r.json().catch(() => ({}));
-    if (r.ok && data && data.messages) {
-      const ts = Date.now();
-      waGuardarMensaje({ ts: new Date(ts).toISOString(), telefono, nombre: "", tipo: "text", texto, id: (data.messages[0] || {}).id, direccion: "saliente", agente: "bot-ia" });
-      try {
-        const leads = JSON.parse(fs.readFileSync(WA_LEADS_PATH, "utf8"));
-        if (leads[telefono]) { leads[telefono].ultimoMsg = ts; leads[telefono].ultimoTexto = texto.slice(0, 300); fs.writeFileSync(WA_LEADS_PATH, JSON.stringify(leads, null, 2), "utf8"); }
-      } catch {}
-      console.log(`[WA] 🤖 auto-respuesta → ${telefono}: ${texto.slice(0, 60)}`);
-    } else {
-      console.error("[WA] auto-respuesta falló:", (data && data.error && data.error.message) || r.status);
-    }
+    if (!limpiarSugerencia(crudo) && !/\[AUDIO:/i.test(crudo)) return;
+    const ok = await waEnviarSecuencia(telefono, crudo, "bot-ia");
+    if (ok) console.log(`[WA] 🤖 auto-respuesta → ${telefono}`);
   } catch (e) { console.error("[WA] auto-responder error:", e.message); }
 }
 
