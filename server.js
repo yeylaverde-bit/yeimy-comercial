@@ -4185,12 +4185,24 @@ app.post("/api/whatsapp/estado", requireAuth, (req, res) => {
 // --- Respuestas rápidas (plantillas que el asesor inserta con un clic) ---
 const WA_RESP_PATH = path.join(DATA_DIR, "whatsapp-respuestas.json");
 const RESP_DEFAULT = [
-  { titulo: "Saludo", texto: "¡Hola! 👋 Gracias por escribir a Yeimy Laverde Motos. ¿En qué moto estás interesado/a?" },
-  { titulo: "Requisitos crédito", texto: "💳 Para crédito solo necesitas: cédula, un recibo de servicios y datos básicos. Te manejo planes hasta 19 meses. ¿Te cotizo?" },
-  { titulo: "Pedir datos para cotizar", texto: "📄 Pásame tu *nombre completo* y *número de cédula* y te cotizo al instante 😊" },
-  { titulo: "Ubicación y horario", texto: "📍 Estamos en Medellín. Horario: Lun a Sáb, 8am - 6pm. ¡Te esperamos! 🏍️" },
-  { titulo: "Invitar a visitar", texto: "¿Te gustaría venir a verla y hacer la prueba de ruta? Con gusto te atiendo personalmente 🙌" },
-  { titulo: "Cierre / agradecimiento", texto: "¡Con mucho gusto! 🙏 Cualquier cosa quedo pendiente. ¡Que tengas un lindo día! 😊" },
+  { titulo: "Saludo", texto: "¡Hola! 😊 Soy Yeimy Laverde, tu asesora comercial de motos 🛵 Con mucho gusto te ayudo a estrenar tu moto nueva. ¿Con quién tengo el gusto y desde qué ciudad me escribes? 📍" },
+  { titulo: "Catálogo", texto: "¡Con mucho gusto! 🙌 Aquí tienes nuestro catálogo completo con precios, fotos y fichas técnicas 👇 https://yeimy-comercial.onrender.com/catalogo Míralo con calma y me cuentas cuál moto te enamora 😍" },
+  { titulo: "Inicial", texto: "Cuando entres al catálogo y elijas tu moto, ahí mismo te aparece el valor de la cuota inicial 💰 ¿Cuentas con esa inicial para arrancar con tu crédito? 😊" },
+  { titulo: "Perfil (empleado o independiente)", texto: "¡Excelente! 🙌 Para armarte el mejor plan de financiación, cuéntame: ¿Actualmente trabajas como empleado (con contrato) o eres independiente? 👩‍💼👨‍🔧" },
+  { titulo: "Empleado (qué traer)", texto: "¡Perfecto! 🙌 Como empleado al concesionario traes: carta laboral, los 3 últimos meses de colillas de pago, si tienes extractos bancarios, y tu cédula original." },
+  { titulo: "Independiente (qué traer)", texto: "¡Genial! 🙌 Como independiente también tenemos un plan hecho para ti. Manejas extractos bancarios como Nequi - Bancolombia y traes tu cédula original." },
+  { titulo: "Cierre", texto: "¡Felicitaciones! 🎉 Ya tienes todo listo para estrenar tu moto 🛵💨 Te espero para hacer la entrega y que salgas rodando. Te atiendo personalmente yo, Yeimy Laverde 💚 📍 Cra. 99 #44-05, San Javier, Medellín, Antioquia 📲 Cómo llegar: https://maps.app.goo.gl/cFCSnVP26ckN3zqs7 🕘 Lun a Vie 9am–5pm · Sáb 9am–12m 🙋‍♀️ Cuando llegues, pregunta por Yeimy Laverde. ¿Qué día te queda mejor para venir a retirarla?" },
+  { titulo: "Ubicación", texto: "Con gusto te comparto dónde te espero 📍 Cra. 99 #44-05, San Javier, Medellín, Antioquia 📲 Cómo llegar: https://maps.app.goo.gl/cFCSnVP26ckN3zqs7 🕘 Horario: Lun a Vie 9am–5pm · Sáb 9am–12m 🙋‍♀️ Pregunta por Yeimy Laverde, yo te atiendo 💚" },
+  { titulo: "Despedida", texto: "¡Gracias por escribirme! 💚 Cualquier duda con tu moto o tu crédito, aquí estoy para ayudarte. Que tengas un excelente día 🛵✨" },
+  { titulo: "Preguntar por Yeimy", texto: "No olvides preguntar por Yeimy Laverde 🙋‍♀️" },
+  { titulo: "Reportado — entidad", texto: "¿Reportado con qué entidad? Banco * Celular * Almacén" },
+  { titulo: "Datos Bancolombia", texto: "Bancolombia 00900004136 Cta. Ahorros Nit. 901583211-7 Serviautec Concesionario SAS" },
+  { titulo: "Video", texto: "https://www.youtube.com/shorts/m8mRqi8gCQI" },
+  { titulo: "CrediOrbe — líneas", texto: "Líneas de atención al cliente CrediOrbe by Galgo. Línea de llamadas 3009139769 · Línea de WhatsApp 3122240486 · Línea Cartera 3232554126 · Seguro todo riesgo #224 · servicioalcliente@crediorbe.com. Por favor comunícate con la financiera para temas de pagos y cuotas usando estas líneas. ¡Gracias!" },
+  { titulo: "Link CrediOrbe", texto: "https://documentos3.crediorbe.com/#/profileLogin/AUTOG/WEB" },
+  { titulo: "Link Datacrédito", texto: "https://usuario.midatacredito.com/login?product=midc" },
+  { titulo: "Extractos", texto: "Manejas extractos bancarios, Nequi - Bancolombia" },
+  { titulo: "Trakku", texto: "http://youtube.com/watch?v=W_MNEFKnLcw" },
 ];
 app.get("/api/whatsapp/respuestas", requireAuth, (req, res) => {
   let r;
